@@ -1,1 +1,347 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071426">
+<meta name="description" content="AFRICAN HOT MUSIC - African Music, One Platform.">
+<title>AFRICAN HOT MUSIC</title>
+
+<style>
+:root {
+  --blue: #1479ed;
+  --dark: #071426;
+  --black: #05080d;
+  --white: #ffffff;
+  --light: #eef4fc;
+  --muted: #aab8ca;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--light);
+  color: var(--dark);
+}
+header {
+  background: var(--dark);
+  color: white;
+  padding: 18px 16px;
+}
+.brand {
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+.brand span { color: #3694ff; }
+.signature {
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: #b9d7ff;
+  margin-top: 5px;
+}
+.tagline {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 6px;
+}
+nav {
+  display: flex;
+  gap: 17px;
+  overflow-x: auto;
+  padding: 13px 16px;
+  background: #0d2038;
+  white-space: nowrap;
+}
+nav a {
+  color: white;
+  text-decoration: none;
+  font-size: 13px;
+}
+nav a:hover { color: #56a7ff; }
+main {
+  width: 100%;
+  max-width: 1000px;
+  margin: auto;
+  padding: 16px;
+}
+.hero {
+  background: linear-gradient(135deg,#071426,#1269ce);
+  border-radius: 18px;
+  padding: 30px 20px;
+  color: white;
+  margin-bottom: 25px;
+}
+.hero h1 {
+  font-size: 30px;
+  line-height: 1.2;
+  margin: 0 0 12px;
+}
+.hero p {
+  color: #dceaff;
+  line-height: 1.6;
+}
+.btn {
+  display: inline-block;
+  background: white;
+  color: #0758ae;
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 18px;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: none;
+  margin-top: 10px;
+}
+section { margin: 28px 0; }
+.section-title {
+  font-size: 21px;
+  margin-bottom: 14px;
+  font-weight: 800;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+}
+.card {
+  background: white;
+  border-radius: 13px;
+  padding: 16px;
+  box-shadow: 0 3px 12px #07142610;
+  min-width: 0;
+}
+.art {
+  height: 105px;
+  background: linear-gradient(135deg,#09264b,#1684fa);
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: white;
+  font-size: 35px;
+  margin-bottom: 12px;
+}
+.card h3 { margin: 5px 0; font-size: 16px; }
+.card p {
+  font-size: 12px;
+  color: #637187;
+  line-height: 1.5;
+}
+.small-btn {
+  border: 0;
+  background: var(--blue);
+  color: white;
+  padding: 9px 12px;
+  border-radius: 7px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.song {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: white;
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 9px;
+}
+.song-icon {
+  background: #dcecff;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 22px;
+}
+.song-info { flex: 1; min-width: 0; }
+.song-info strong { display: block; font-size: 14px; }
+.song-info small { color: #6c7b91; }
+.vote {
+  background: white;
+  border-radius: 13px;
+  padding: 18px;
+}
+.vote button { margin-top: 8px; }
+.notice {
+  background: #e1edff;
+  border-left: 4px solid var(--blue);
+  padding: 13px;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+footer {
+  background: var(--dark);
+  color: white;
+  text-align: center;
+  padding: 28px 15px;
+  margin-top: 35px;
+  font-size: 13px;
+}
+footer p { color: var(--muted); }
+@media(min-width:650px) {
+  main { padding: 25px; }
+  .cards { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .hero { padding: 48px; }
+  .hero h1 { font-size: 42px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">AFRICAN <span>HOT MUSIC</span></div>
+  <div class="signature">S H E A M U S</div>
+  <div class="tagline">AFRICAN MUSIC • ONE PLATFORM</div>
+</header>
+
+<nav>
+  <a href="#home">Home</a>
+  <a href="#music">Music</a>
+  <a href="#artists">Artists</a>
+  <a href="#videos">Videos</a>
+  <a href="#voting">Vote</a>
+  <a href="#live">Live</a>
+  <a href="#community">Community</a>
+</nav>
+
+<main>
+
+<div class="hero" id="home">
+  <h1>Welcome to African Music! 🌍</h1>
+  <p>Discover African artists, enjoy music, watch videos and support your favourite musicians.</p>
+  <a href="#music" class="btn">Explore Music 🎵</a>
+</div>
+
+<div class="notice">
+  Welcome to AFRICAN HOT MUSIC. We are building a platform to connect African artists and music lovers.
+</div>
+
+<section id="music">
+  <div class="section-title">🎵 Discover Music</div>
+  <div class="cards">
+    <div class="card">
+      <div class="art">🎧</div>
+      <h3>New Releases</h3>
+      <p>Discover the latest African songs.</p>
+      <button class="small-btn" onclick="demo('New Releases')">Explore</button>
+    </div>
+    <div class="card">
+      <div class="art">🔥</div>
+      <h3>Trending Music</h3>
+      <p>Find popular songs and artists.</p>
+      <button class="small-btn" onclick="demo('Trending Music')">Explore</button>
+    </div>
+    <div class="card">
+      <div class="art">📂</div>
+      <h3>My Playlists</h3>
+      <p>Organize your favourite songs.</p>
+      <button class="small-btn" onclick="demo('Playlists')">Explore</button>
+    </div>
+  </div>
+</section>
+
+<section id="artists">
+  <div class="section-title">🌟 Discover Artists</div>
+  <div class="cards">
+    <div class="card">
+      <div class="art">🎤</div>
+      <h3>African Artists</h3>
+      <p>Discover musicians from across Africa.</p>
+      <button class="small-btn" onclick="demo('Artists')">Explore</button>
+    </div>
+    <div class="card">
+      <div class="art">🏆</div>
+      <h3>Verified Artists</h3>
+      <p>Find officially verified profiles.</p>
+      <button class="small-btn" onclick="demo('Verified Artists')">Explore</button>
+    </div>
+    <div class="card">
+      <div class="art">🌍</div>
+      <h3>Explore Countries</h3>
+      <p>Discover music from different African countries.</p>
+      <button class="small-btn" onclick="demo('Countries')">Explore</button>
+    </div>
+  </div>
+</section>
+
+<section id="videos">
+  <div class="section-title">🎬 Short Videos</div>
+  <div class="cards">
+    <div class="card">
+      <div class="art">▶️</div>
+      <h3>Music Videos</h3>
+      <p>Watch short clips from African artists.</p>
+      <button class="small-btn" onclick="demo('Short Videos')">Watch</button>
+    </div>
+    <div class="card">
+      <div class="art">💃</div>
+      <h3>Dance Challenges</h3>
+      <p>Discover music challenges and dance trends.</p>
+      <button class="small-btn" onclick="demo('Dance Challenges')">Explore</button>
+    </div>
+  </div>
+</section>
+
+<section id="voting">
+  <div class="section-title">🏆 Vote Your Favorite Artist</div>
+  <div class="vote">
+    <h3>Who is your favourite African artist?</h3>
+    <p>Support your favourite musician in our artist voting competitions.</p>
+    <button class="small-btn" onclick="demo('Artist Voting')">Enter Voting</button>
+    <p><small>Voting will be activated when the official competition launches.</small></p>
+  </div>
+</section>
+
+<section id="live">
+  <div class="section-title">📡 Live Performances</div>
+  <div class="card">
+    <div class="art">🎤</div>
+    <h3>Watch Artists Live</h3>
+    <p>Enjoy live performances and interact with other viewers.</p>
+    <button class="small-btn" onclick="demo('Live Streaming')">Explore Live</button>
+  </div>
+</section>
+
+<section id="community">
+  <div class="section-title">💬 Music Community</div>
+  <div class="cards">
+    <div class="card">
+      <div class="art">💬</div>
+      <h3>Community Chat</h3>
+      <p>Connect with other music lovers.</p>
+      <button class="small-btn" onclick="demo('Community Chat')">Explore</button>
+    </div>
+    <div class="card">
+      <div class="art">📅</div>
+      <h3>Events & Concerts</h3>
+      <p>Discover upcoming African music events.</p>
+      <button class="small-btn" onclick="demo('Events and Concerts')">Explore</button>
+    </div>
+    <div class="card">
+      <div class="art">🔔</div>
+      <h3>Notifications</h3>
+      <p>Stay updated on new music and performances.</p>
+      <button class="small-btn" onclick="demo('Notifications')">Explore</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <strong>AFRICAN HOT MUSIC</strong>
+  <p>African Music • One Platform 🌍</p>
+  <p>Powered by sheamus</p>
+  <p>© 2026 AFRICAN HOT MUSIC. All rights reserved.</p>
+</footer>
+
+<script>
+function demo(feature) {
+  alert(feature + " will be activated during the next development stages.");
+}
+</script>
+
+</body>
+</html>
+
