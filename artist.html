@@ -306,8 +306,21 @@ document.getElementById("uploadArtistPhoto").addEventListener("click",async func
   return;
  }
 
- await loadArtistPhoto(user.id);
- notify("Artist profile photo uploaded successfully!","success");
+ const {data:photoData}=client.storage
+ .from("artist-photos")
+ .getPublicUrl(user.id+"/profile.webp");
+
+const {error:photoError}=await client.rpc("update_artist_photo",{
+ p_photo_url:photoData.publicUrl
+});
+
+if(photoError){
+ notify("Photo uploaded, but profile saving failed: "+photoError.message);
+ return;
+}
+
+await loadArtistPhoto(user.id);
+notify("Artist profile photo uploaded and saved successfully!","success");
 });
 
 
