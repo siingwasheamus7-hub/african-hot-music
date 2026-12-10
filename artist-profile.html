@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Artist Profile | AFRICAN HOT MUSIC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif}
+header{background:#102b4d;padding:20px;text-align:center;border-bottom:2px solid #168cff}
+header h1{margin:0;color:#fff;font-size:23px}
+header p{color:#b9d9ff;margin:7px 0 0}
+main{max-width:650px;margin:25px auto;padding:15px}
+.panel{background:#10243c;border:1px solid #24466a;border-radius:15px;padding:22px;text-align:center}
+#photo{width:140px;height:140px;border-radius:50%;object-fit:cover;border:3px solid #168cff;background:#203b59;display:none;margin:auto auto 15px}
+h2{margin:10px 0;color:#fff}
+.muted{color:#b5c8dc}
+.info{margin:12px 0;padding:12px;background:#0a1a2d;border-radius:9px;text-align:left}
+button{background:#168cff;color:white;border:0;padding:12px 20px;border-radius:8px;font-weight:bold;margin-top:15px}
+footer{text-align:center;padding:25px;color:#91a9c2;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>🎵 AFRICAN HOT MUSIC</h1>
+<p>AFRICAN MUSIC • ONE PLATFORM</p>
+</header>
+
+<main>
+<section class="panel">
+<img id="photo" alt="Artist profile photo">
+<h2 id="artistName">Loading artist...</h2>
+<p id="username" class="muted"></p>
+<p id="status" class="muted">Loading profile...</p>
+
+<div class="info">
+<strong>🌍 Country</strong>
+<p id="country" class="muted">—</p>
+</div>
+
+<div class="info">
+<strong>📝 Biography</strong>
+<p id="biography" class="muted">—</p>
+</div>
+
+<h3>🎵 Artist Music</h3>
+<p class="muted">Published songs will appear here.</p>
+
+<h3>🎬 Short Videos</h3>
+<p class="muted">Artist videos will appear here.</p>
+</section>
+</main>
+
+<footer>AFRICAN HOT MUSIC © 2026<br>Powered by SHEAMUS</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://petihkqbcudxolygiqpj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_dFISniXqUflRlLMnrgfW0g_V40P-E7X";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function loadArtistProfile(){
+  const artistId = new URLSearchParams(window.location.search).get("id");
+
+  if(!artistId){
+    document.getElementById("artistName").textContent = "Artist not selected";
+    document.getElementById("status").textContent = "Please open this page from an artist profile link.";
+    return;
+  }
+
+  const {data,error} = await client.rpc(
+    "get_public_artist_profile",
+    {p_artist_id: artistId}
+  );
+
+  if(error){
+    document.getElementById("artistName").textContent = "Unable to load profile";
+    document.getElementById("status").textContent = error.message;
+    return;
+  }
+
+  if(!data || data.length === 0){
+    document.getElementById("artistName").textContent = "Artist not found";
+    document.getElementById("status").textContent = "This artist profile is unavailable.";
+    return;
+  }
+
+  const artist = data[0];
+
+  document.getElementById("artistName").textContent = artist.artist_name || "Artist";
+  document.getElementById("username").textContent = artist.username ? "@" + artist.username : "";
+  document.getElementById("country").textContent = artist.country || "Not provided";
+  document.getElementById("biography").textContent = artist.biography || "No biography yet.";
+  document.getElementById("status").textContent = "Approved Artist";
+
+  if(artist.profile_photo){
+    const photo = document.getElementById("photo");
+    photo.src = artist.profile_photo;
+    photo.style.display = "block";
+  }
+}
+
+loadArtistProfile();
+</script>
+</body>
+</html>
