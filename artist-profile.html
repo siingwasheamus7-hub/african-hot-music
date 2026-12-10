@@ -98,6 +98,89 @@ async function loadArtistProfile(){
   document.getElementById("biography").textContent = artist.biography || "No biography yet.";
   document.getElementById("status").textContent = "Approved Artist";
 
+  // Artist follower count
+  const followSection = document.createElement("div");
+  followSection.style.marginTop = "20px";
+
+  const followerCount = document.createElement("p");
+  followerCount.textContent = "Loading followers...";
+
+  const followButton = document.createElement("button");
+  followButton.textContent = "❤️ Follow Artist";
+
+  followSection.appendChild(followerCount);
+  followSection.appendChild(followButton);
+
+  document.querySelector(".panel").appendChild(followSection);
+
+  async function updateFollowDisplay() {
+    const { data: count, error: countError } = await client.rpc(
+      "get_artist_followers",
+      { p_artist_id: artistId }
+    );
+
+    if (!countError) {
+      followerCount.textContent = "❤️ " + count + " Followers";
+    }
+
+    const { data: userData } = await client.auth.getUser();
+    const user = userData.user;
+
+    if (!user) {
+      followButton.textContent = "Sign in to Follow";
+      followButton.disabled = true;
+      return;
+    }
+
+    const { data: existing } = await client
+      .from("artist_follows")
+      .select("id")
+      .eq("follower_id", user.id)
+      .eq("artist_id", artistId)
+      .maybeSingle();
+
+    const isFollowing = !!existing;
+
+    followButton.textContent = isFollowing
+      ? "💔 Unfollow Artist"
+      : "❤️ Follow Artist";
+
+    followButton.disabled = false;
+  }
+
+  followButton.addEventListener("click", async function () {
+    followButton.disabled = true;
+
+    const { data: userData } = await client.auth.getUser();
+    const user = userData.user;
+
+    if (!user) {
+      followButton.textContent = "Sign in to Follow";
+      return;
+    }
+
+    const { data: existing } = await client
+      .from("artist_follows")
+      .select("id")
+      .eq("follower_id", user.id)
+      .eq("artist_id", artistId)
+      .maybeSingle();
+
+    const action = existing ? "unfollow_artist" : "follow_artist";
+
+    const { error } = await client.rpc(action, {
+      p_artist_id: artistId
+    });
+
+    if (error) {
+      alert(error.message);
+    }
+
+    await updateFollowDisplay();
+  });
+
+  await updateFollowDisplay();
+
   if(artist.profile_photo){
     const photo = document.getElementById("photo");
     photo.src = artist.profile_photo;
