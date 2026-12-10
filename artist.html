@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0756b8">
+<title>Artist Dashboard - AFRICAN HOT MUSIC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5fb;color:#172033}
+header{background:#0756b8;color:white;text-align:center;padding:24px 15px}
+header h1{font-size:22px;margin:0}
+header p{font-size:13px;margin:8px 0 0}
+main{max-width:850px;margin:22px auto;padding:0 14px}
+.panel{background:white;padding:20px;border-radius:13px;margin-bottom:16px;box-shadow:0 3px 12px #0000000c}
+h2{font-size:19px;margin-top:0}
+input,textarea{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccd4df;border-radius:8px;font-size:15px}
+button{padding:12px 16px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+.primary{background:#0756b8;color:white;width:100%}
+.secondary{background:#e8eef7;color:#172033}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat{background:#edf4ff;padding:17px;border-radius:10px}
+.stat strong{display:block;font-size:24px;color:#0756b8;margin-top:8px}
+.muted{color:#64748b;font-size:13px}
+.hidden{display:none}
+#message{padding:12px;border-radius:8px;margin-bottom:14px;display:none;white-space:pre-wrap}
+.error{background:#ffe5e5;color:#9d2020}
+.success{background:#e3f8e9;color:#176534}
+footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
+@media(max-width:450px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎼 AFRICAN HOT MUSIC</h1>
+<p>ARTIST PERSONAL DASHBOARD</p>
+</header>
+
+<main>
+<div id="message"></div>
+
+<section class="panel" id="loginPanel">
+<h2>Artist Sign In</h2>
+<p class="muted">Sign in using your registered artist account.</p>
+<form id="loginForm">
+<label>Email address</label>
+<input id="email" type="email" required autocomplete="username">
+<label>Password</label>
+<input id="password" type="password" required autocomplete="current-password">
+<button class="primary" type="submit">Sign In</button>
+</form>
+</section>
+
+<section id="artistDashboard" class="hidden">
+<div class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<h2>Welcome, <span id="artistName">Artist</span> 🎤</h2>
+<button class="secondary" id="signOut">Sign Out</button>
+</div>
+<p class="muted">Your personal artist control centre.</p>
+<div id="artistDetails"></div>
+</div>
+
+<div class="panel">
+<h2>📊 Artist Statistics</h2>
+<div class="grid">
+<div class="stat">Total Plays<strong>—</strong><span class="muted">Coming soon</span></div>
+<div class="stat">Followers<strong>—</strong><span class="muted">Coming soon</span></div>
+<div class="stat">Likes<strong>—</strong><span class="muted">Coming soon</span></div>
+<div class="stat">Downloads<strong>—</strong><span class="muted">Coming soon</span></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>🎵 My Music</h2>
+<p class="muted">Your published songs and albums will appear here.</p>
+<p>Music uploads and publishing are managed by the platform owner.</p>
+</div>
+
+<div class="panel">
+<h2>🎬 My Short Videos</h2>
+<p class="muted">Artist video uploads and video management will be added in the next development stage.</p>
+</div>
+
+<div class="panel">
+<h2>🔴 Live Streaming</h2>
+<p class="muted">Artist live streaming will be added in a future stage.</p>
+</div>
+
+<div class="panel">
+<h2>👤 Profile Information</h2>
+<form id="profileForm">
+<label>Artist name</label>
+<input id="profileName" required>
+<label>Country</label>
+<input id="profileCountry" required>
+<label>Biography</label>
+<textarea id="profileBio" rows="4" placeholder="Tell listeners about yourself"></textarea>
+<button class="primary" type="submit">Save Profile</button>
+</form>
+<p class="muted">Profile editing is currently a preview. Database saving will be connected after the profile fields and permissions are set up.</p>
+</div>
+</section>
+</main>
+
+<footer>AFRICAN HOT MUSIC • AFRICAN MUSIC — ONE PLATFORM</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://petihkqbcudxolygiqpj.supabase.co";
+const SUPABASE_KEY="sb_publishable_dFISniXqUflRlLMnrgfW0g_V40P-E7X";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const message=document.getElementById("message");
+const loginPanel=document.getElementById("loginPanel");
+const dashboard=document.getElementById("artistDashboard");
+
+function notify(text,type="error"){
+ message.textContent=text;
+ message.className=type;
+ message.style.display="block";
+}
+function clearMessage(){
+ message.style.display="none";
+}
+function showLogin(){
+ loginPanel.classList.remove("hidden");
+ dashboard.classList.add("hidden");
+}
+function showDashboard(){
+ loginPanel.classList.add("hidden");
+ dashboard.classList.remove("hidden");
+}
+
+async function checkArtist(){
+ clearMessage();
+ const {data:{user},error:authError}=await client.auth.getUser();
+
+ if(authError||!user){
+  showLogin();
+  return;
+ }
+
+ const {data:profile,error}=await client
+ .from("user_profiles")
+ .select("full_name,username,country,role,artist_status")
+ .eq("id",user.id)
+ .maybeSingle();
+
+ if(error){
+  showLogin();
+  notify("Could not check your artist account: "+error.message);
+  return;
+ }
+
+ if(!profile||profile.role!=="artist"||profile.artist_status!=="approved"){
+  await client.auth.signOut();
+  showLogin();
+  notify("Your artist account is not approved yet. Please wait for owner approval.");
+  return;
+ }
+
+ showDashboard();
+
+ document.getElementById("artistName").textContent=
+  profile.full_name||profile.username||"Artist";
+
+ document.getElementById("artistDetails").textContent=
+  "Username: "+(profile.username||"Not set")+" | Country: "+(profile.country||"Not set");
+
+ document.getElementById("profileName").value=profile.full_name||"";
+ document.getElementById("profileCountry").value=profile.country||"";
+ document.getElementById("profileBio").value=profile.bio||"";
+}
+
+document.getElementById("loginForm").addEventListener("submit",async function(event){
+ event.preventDefault();
+ clearMessage();
+
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+
+ const {error}=await client.auth.signInWithPassword({email,password});
+
+ if(error){
+  notify("Sign in failed: "+error.message);
+  return;
+ }
+
+ await checkArtist();
+});
+
+document.getElementById("signOut").addEventListener("click",async function(){
+ await client.auth.signOut();
+ showLogin();
+ clearMessage();
+});
+
+document.getElementById("profileForm").addEventListener("submit",function(event){
+ event.preventDefault();
+ notify("Profile editing will be connected to the database in the next development stage.","success");
+});
+
+checkArtist();
+</script>
+</body>
+</html>
