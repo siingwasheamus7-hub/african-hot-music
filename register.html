@@ -1,1 +1,162 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0756b8">
+<title>Register | AFRICAN HOT MUSIC</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:#fff;font-family:Arial,sans-serif;padding:20px}
+.container{max-width:460px;margin:25px auto;background:#111c30;padding:25px;border-radius:16px}
+h1{text-align:center;color:#55a5ff;font-size:25px}
+.subtitle{text-align:center;color:#bbb;font-size:14px;margin-bottom:25px}
+label{display:block;margin:15px 0 7px;font-size:14px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #34445e;border-radius:8px;background:#081426;color:white;font-size:15px}
+textarea{min-height:90px;resize:vertical}
+button{width:100%;padding:14px;margin-top:22px;border:0;border-radius:8px;background:#0878ef;color:white;font-size:16px;font-weight:bold}
+button:disabled{opacity:.6}
+#message{margin-top:18px;text-align:center;line-height:1.5;font-size:14px}
+a{color:#65adff}
+.back{text-align:center;margin-top:20px;font-size:14px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🎵 AFRICAN HOT MUSIC</h1>
+<p class="subtitle">Create your account • African Music, One Platform</p>
+
+<form id="registerForm">
+<label>Full name</label>
+<input id="fullName" required maxlength="100">
+
+<label>Username</label>
+<input id="username" required minlength="3" maxlength="30">
+
+<label>Email address</label>
+<input id="email" type="email" required>
+
+<label>Password</label>
+<input id="password" type="password" required minlength="8">
+
+<label>Country</label>
+<select id="country" required>
+<option value="">Select your country</option>
+<option>Zambia</option>
+<option>South Africa</option>
+<option>Zimbabwe</option>
+<option>Malawi</option>
+<option>Tanzania</option>
+<option>Kenya</option>
+<option>Uganda</option>
+<option>Nigeria</option>
+<option>Ghana</option>
+<option>Other African country</option>
+</select>
+
+<label>Account type</label>
+<select id="accountType" required>
+<option value="listener">Listener</option>
+<option value="artist">Artist</option>
+</select>
+
+<div id="artistFields" class="hidden">
+<label>Artist name</label>
+<input id="artistName" maxlength="100">
+
+<label>Artist biography</label>
+<textarea id="biography" maxlength="2000"></textarea>
+</div>
+
+<button id="submitButton" type="submit">Create Account</button>
+</form>
+
+<div id="message" role="status"></div>
+<div class="back"><a href="index.html">← Back to homepage</a></div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://petihkqbcudxolygiqpj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_dFISniXqUflRlLMnrgfW0g_V40P-E7X";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const form = document.getElementById("registerForm");
+const accountType = document.getElementById("accountType");
+const artistFields = document.getElementById("artistFields");
+const message = document.getElementById("message");
+const submitButton = document.getElementById("submitButton");
+
+accountType.addEventListener("change", () => {
+  const isArtist = accountType.value === "artist";
+  artistFields.classList.toggle("hidden", !isArtist);
+  document.getElementById("artistName").required = isArtist;
+  document.getElementById("biography").required = isArtist;
+});
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Creating account...";
+  message.textContent = "";
+
+  const type = accountType.value;
+  const fullName = document.getElementById("fullName").value.trim();
+  const username = document.getElementById("username").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const country = document.getElementById("country").value;
+  const artistName = document.getElementById("artistName").value.trim();
+  const biography = document.getElementById("biography").value.trim();
+
+  try {
+    const { data, error } = await client.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+          username: username,
+          country: country,
+          account_type: type,
+          artist_name: type === "artist" ? artistName : "",
+          biography: type === "artist" ? biography : ""
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    if (!data.user) {
+      throw new Error("Account creation could not be confirmed.");
+    }
+
+    if (type === "artist") {
+      message.textContent =
+        "Registration received! Your artist application is pending owner approval. Check your email if confirmation is required.";
+    } else {
+      message.textContent =
+        "Your listener registration was received! Check your email if confirmation is required.";
+    }
+
+    form.reset();
+    artistFields.classList.add("hidden");
+
+  } catch (error) {
+    message.textContent = "Registration failed: " + error.message;
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = "Create Account";
+  }
+});
+</script>
+</body>
+</html>
