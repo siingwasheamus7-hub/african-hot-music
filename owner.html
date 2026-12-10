@@ -1,0 +1,258 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0756b8">
+<title>AFRICAN HOT MUSIC - Owner Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5fa;color:#172033}
+header{background:#0756b8;color:white;padding:22px 16px;text-align:center}
+header h1{margin:0;font-size:22px}
+header p{margin:8px 0 0;font-size:13px}
+main{max-width:850px;margin:22px auto;padding:0 14px}
+.panel{background:white;padding:20px;border-radius:13px;margin-bottom:16px;box-shadow:0 3px 12px #0000000d}
+h2{font-size:19px;margin-top:0}
+input,textarea{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #ccd4df;border-radius:8px;font-size:15px}
+button{border:0;border-radius:8px;padding:12px 16px;font-weight:bold;font-size:14px;cursor:pointer}
+.primary{background:#0756b8;color:white;width:100%}
+.approve{background:#168447;color:white}
+.reject{background:#c52d38;color:white}
+.secondary{background:#e8eef7;color:#172033}
+.application{border:1px solid #dce3ed;border-radius:10px;padding:15px;margin:12px 0}
+.application h3{margin:0 0 8px}
+.muted{color:#64748b;font-size:13px}
+.status{padding:5px 9px;border-radius:20px;background:#fff1c9;color:#795400;font-size:12px;display:inline-block}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+#message{padding:11px;border-radius:8px;margin:12px 0;display:none;white-space:pre-wrap}
+.error{background:#ffe5e5;color:#9d2020}
+.success{background:#e3f8e9;color:#176534}
+.hidden{display:none}
+footer{text-align:center;color:#64748b;font-size:12px;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>🎼 AFRICAN HOT MUSIC</h1>
+<p>OWNER CONTROL CENTRE</p>
+</header>
+
+<main>
+<div id="message"></div>
+
+<section class="panel" id="loginPanel">
+<h2>Owner Sign In</h2>
+<p class="muted">Sign in using your existing platform owner account.</p>
+<form id="loginForm">
+<label>Email address</label>
+<input id="email" type="email" autocomplete="username" required>
+<label>Password</label>
+<input id="password" type="password" autocomplete="current-password" required>
+<button class="primary" type="submit">Sign In</button>
+</form>
+</section>
+
+<section class="panel hidden" id="dashboard">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<h2>Owner Dashboard</h2>
+<button class="secondary" id="signOut">Sign Out</button>
+</div>
+<p class="muted">Manage artist applications. Only the platform owner can approve or reject artists.</p>
+<hr>
+<h2>Pending Artist Applications</h2>
+<div id="applications">
+<p class="muted">Loading applications...</p>
+</div>
+<button class="secondary" id="refresh">Refresh Applications</button>
+</section>
+</main>
+
+<footer>AFRICAN HOT MUSIC • AFRICAN MUSIC — ONE PLATFORM</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://petihkqbcudxolygiqpj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_dFISniXqUflRlLMnrgfW0g_V40P-E7X";
+
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const messageBox = document.getElementById("message");
+const loginPanel = document.getElementById("loginPanel");
+const dashboard = document.getElementById("dashboard");
+const applicationsBox = document.getElementById("applications");
+
+function showMessage(message, type="error") {
+  messageBox.textContent = message;
+  messageBox.className = type;
+  messageBox.style.display = "block";
+}
+function clearMessage() {
+  messageBox.style.display = "none";
+}
+function showLogin() {
+  loginPanel.classList.remove("hidden");
+  dashboard.classList.add("hidden");
+}
+function showDashboard() {
+  loginPanel.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+}
+
+async function checkOwner() {
+  clearMessage();
+
+  const { data: { user }, error: authError } = await client.auth.getUser();
+
+  if (authError || !user) {
+    showLogin();
+    return;
+  }
+
+  const { data: profile, error } = await client
+    .from("user_profiles")
+    .select("role")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    showLogin();
+    showMessage("Could not verify your owner profile: " + error.message);
+    return;
+  }
+
+  if (!profile || profile.role !== "owner") {
+    await client.auth.signOut();
+    showLogin();
+    showMessage("Access denied. This account is not the platform owner.");
+    return;
+  }
+
+  showDashboard();
+  await loadApplications();
+}
+
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+  clearMessage();
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  const { error } = await client.auth.signInWithPassword({ email, password });
+
+  if (error) {
+    showMessage("Sign in failed: " + error.message);
+    return;
+  }
+
+  await checkOwner();
+});
+
+async function loadApplications() {
+  applicationsBox.textContent = "Loading applications...";
+
+  const { data, error } = await client
+    .from("artist_applications")
+    .select("id,artist_name,country,biography,status,submitted_at")
+    .eq("status", "pending")
+    .order("submitted_at", { ascending: true });
+
+  if (error) {
+    applicationsBox.textContent = "";
+    showMessage("Could not load applications: " + error.message);
+    return;
+  }
+
+  applicationsBox.textContent = "";
+
+  if (!data || data.length === 0) {
+    applicationsBox.textContent = "There are currently no pending artist applications.";
+    return;
+  }
+
+  data.forEach(application => {
+    const card = document.createElement("div");
+    card.className = "application";
+
+    const title = document.createElement("h3");
+    title.textContent = application.artist_name || "Artist name not provided";
+
+    const country = document.createElement("p");
+    country.textContent = "Country: " + (application.country || "Not provided");
+
+    const biography = document.createElement("p");
+    biography.textContent = "Biography: " + (application.biography || "Not provided");
+
+    const status = document.createElement("span");
+    status.className = "status";
+    status.textContent = "PENDING REVIEW";
+
+    const date = document.createElement("p");
+    date.className = "muted";
+    date.textContent = "Submitted: " + (
+      application.submitted_at
+        ? new Date(application.submitted_at).toLocaleString()
+        : "Date unavailable"
+    );
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const approveButton = document.createElement("button");
+    approveButton.className = "approve";
+    approveButton.textContent = "Approve Artist";
+    approveButton.addEventListener("click", () => reviewApplication(application.id, "approved"));
+
+    const rejectButton = document.createElement("button");
+    rejectButton.className = "reject";
+    rejectButton.textContent = "Reject Application";
+    rejectButton.addEventListener("click", () => reviewApplication(application.id, "rejected"));
+
+    actions.append(approveButton, rejectButton);
+    card.append(title, country, biography, status, date, actions);
+    applicationsBox.appendChild(card);
+  });
+}
+
+async function reviewApplication(id, decision) {
+  const action = decision === "approved" ? "approve this artist" : "reject this application";
+  if (!confirm("Are you sure you want to " + action + "?")) return;
+
+  clearMessage();
+
+  const { error } = await client.rpc("review_artist_application", {
+    p_application_id: id,
+    p_decision: decision,
+    p_review_note: null
+  });
+
+  if (error) {
+    showMessage("Review failed: " + error.message);
+    return;
+  }
+
+  showMessage(
+    decision === "approved"
+      ? "Artist application approved successfully."
+      : "Artist application rejected successfully.",
+    "success"
+  );
+
+  await loadApplications();
+}
+
+document.getElementById("refresh").addEventListener("click", loadApplications);
+
+document.getElementById("signOut").addEventListener("click", async () => {
+  await client.auth.signOut();
+  showLogin();
+  applicationsBox.textContent = "";
+  clearMessage();
+});
+
+checkOwner();
+</script>
+</body>
+</html>
