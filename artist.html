@@ -197,10 +197,42 @@ document.getElementById("signOut").addEventListener("click",async function(){
  clearMessage();
 });
 
-document.getElementById("profileForm").addEventListener("submit",function(event){
+
+document.getElementById("profileForm").addEventListener("submit",async function(event){
  event.preventDefault();
- notify("Profile editing will be connected to the database in the next development stage.","success");
+ clearMessage();
+
+ const artistName=document.getElementById("profileName").value.trim();
+ const country=document.getElementById("profileCountry").value.trim();
+ const bio=document.getElementById("profileBio").value.trim();
+
+ if(!artistName||!country){
+  notify("Please enter your artist name and country.");
+  return;
+ }
+
+ const button=this.querySelector("button[type='submit']");
+ button.disabled=true;
+ button.textContent="Saving...";
+
+ const {error}=await client.rpc("update_artist_profile",{
+  p_artist_name:artistName,
+  p_country:country,
+  p_bio:bio
+ });
+
+ button.disabled=false;
+ button.textContent="Save Profile";
+
+ if(error){
+  notify("Profile update failed: "+error.message);
+  return;
+ }
+
+ document.getElementById("artistName").textContent=artistName;
+ notify("Your artist profile has been saved successfully!","success");
 });
+
 
 checkArtist();
 </script>
