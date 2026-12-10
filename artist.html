@@ -89,6 +89,22 @@ footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
 </div>
 
 <div class="panel">
+<h2>📸 Artist Profile Photo</h2>
+<p class="muted">Upload a photo that listeners can see on your artist profile.</p>
+
+<img id="artistPhotoPreview"
+src=""
+alt="Artist profile photo"
+style="width:120px;height:120px;object-fit:cover;border-radius:50%;display:none;margin-bottom:12px;">
+
+<input type="file" id="artistPhoto" accept="image/jpeg,image/png,image/webp">
+
+<button type="button" class="primary" id="uploadArtistPhoto">Upload Profile Photo</button>
+
+<p class="muted">Accepted formats: JPG, PNG and WebP. Maximum size: 3 MB.</p>
+</div>
+
+<div class="panel">
 <h2>👤 Profile Information</h2>
 <form id="profileForm">
 <label>Artist name</label>
@@ -162,6 +178,7 @@ async function checkArtist(){
  }
 
  showDashboard();
+ await loadArtistPhoto(user.id);
 
  document.getElementById("artistName").textContent=
   profile.full_name||profile.username||"Artist";
@@ -231,6 +248,66 @@ document.getElementById("profileForm").addEventListener("submit",async function(
 
  document.getElementById("artistName").textContent=artistName;
  notify("Your artist profile has been saved successfully!","success");
+});
+
+async function loadArtistPhoto(userId){
+ const {data}=client.storage
+  .from("artist-photos")
+  .getPublicUrl(userId+"/profile.webp");
+
+ const preview=document.getElementById("artistPhotoPreview");
+ preview.src=data.publicUrl;
+ preview.style.display="block";
+}
+
+document.getElementById("uploadArtistPhoto").addEventListener("click",async function(){
+ clearMessage();
+
+ const {data:{user}}=await client.auth.getUser();
+
+ if(!user){
+  notify("Please sign in first.");
+  return;
+ }
+
+ const file=document.getElementById("artistPhoto").files[0];
+
+ if(!file){
+  notify("Please select a photo first.");
+  return;
+ }
+
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+  notify("Please choose a JPG, PNG or WebP image.");
+  return;
+ }
+
+ if(file.size>3*1024*1024){
+  notify("Photo must be smaller than 3 MB.");
+  return;
+ }
+
+ const button=this;
+ button.disabled=true;
+ button.textContent="Uploading...";
+
+ const {error}=await client.storage
+  .from("artist-photos")
+  .upload(user.id+"/profile.webp",file,{
+   contentType:file.type,
+   upsert:true
+  });
+
+ button.disabled=false;
+ button.textContent="Upload Profile Photo";
+
+ if(error){
+  notify("Photo upload failed: "+error.message);
+  return;
+ }
+
+ await loadArtistPhoto(user.id);
+ notify("Artist profile photo uploaded successfully!","success");
 });
 
 
