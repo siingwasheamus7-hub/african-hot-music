@@ -425,6 +425,76 @@ function demo(feature) {
     AFRO_SUPABASE_KEY
   );
 </script>
+  
+<script>
+async function loadApprovedArtists() {
+  const container = document.getElementById("artist-list");
+
+  if (!container) return;
+
+  const { data: artists, error } =
+    await window.afroVibesSupabase.rpc(
+      "get_public_approved_artists"
+    );
+
+  container.replaceChildren();
+
+  if (error) {
+    container.textContent =
+      "Unable to load artists. Please try again later.";
+    console.error("Artist loading error:", error);
+    return;
+  }
+
+  if (!artists || artists.length === 0) {
+    container.textContent = "No approved artists yet.";
+    return;
+  }
+
+  artists.forEach(function(artist) {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    if (artist.profile_photo) {
+      const photo = document.createElement("img");
+      photo.src = artist.profile_photo;
+      photo.alt = artist.artist_name;
+      photo.loading = "lazy";
+      photo.style.width = "100%";
+      photo.style.height = "180px";
+      photo.style.objectFit = "cover";
+      photo.style.borderRadius = "12px";
+      card.appendChild(photo);
+    } else {
+      const art = document.createElement("div");
+      art.className = "art";
+      art.textContent = "🎤";
+      card.appendChild(art);
+    }
+
+    const name = document.createElement("h3");
+    name.textContent = artist.artist_name || "Artist";
+    card.appendChild(name);
+
+    const username = document.createElement("p");
+    username.textContent = "@" + (artist.username || "");
+    card.appendChild(username);
+
+    const country = document.createElement("p");
+    country.textContent = "🌍 " + (artist.country || "");
+    card.appendChild(country);
+
+    const bio = document.createElement("p");
+    bio.textContent = artist.biography || "";
+    card.appendChild(bio);
+
+    container.appendChild(card);
+  });
+}
+
+loadApprovedArtists();
+</script>
+
 </body>
 </html>
 
