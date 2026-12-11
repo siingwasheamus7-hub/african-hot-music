@@ -24,10 +24,12 @@ body {
   background: var(--light);
   color: var(--dark);
 }
+
 header {
   background: var(--dark);
   color: white;
-  padding: 18px 16px;
+}
+
 .site-header {
   display: flex;
   align-items: center;
@@ -38,38 +40,37 @@ header {
 .site-logo {
   display: block;
   width: 100%;
-  max-width: 330px;
+  max-width: 540px;
   height: auto;
 }
-.brand span { color: #3694ff; }
-.signature {
-  font-size: 11px;
-  letter-spacing: 4px;
-  color: #b9d7ff;
-  margin-top: 5px;
-}
-.tagline {
-  color: var(--muted);
-  font-size: 12px;
-  margin-top: 6px;
-}
+
 nav {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
   gap: 17px;
-  overflow-x: auto;
-  padding: 13px 16px;
+  padding: 15px 16px;
   background: #0d2038;
-  white-space: nowrap;
 }
+
 nav a {
   color: white;
   text-decoration: none;
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 8px 12px;
+  border-radius: 7px;
 }
-nav a:hover { color: #56a7ff; }
+
+nav a:hover {
+  color: #56a7ff;
+  background: #18385d;
+}
+
 main {
   width: 100%;
-  max-width: 1000px;
+  max-width: 1400px;
   margin: auto;
   padding: 16px;
 }
