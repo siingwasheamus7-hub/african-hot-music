@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile | AFRO-VIBES</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #071b35;
+      color: white;
+      text-align: center;
+      padding: 25px 15px;
+    }
+
+    .profile-card {
+      max-width: 450px;
+      margin: 30px auto;
+      padding: 25px;
+      background: #102b4c;
+      border-radius: 15px;
+    }
+
+    .avatar {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: white;
+      margin: 10px auto;
+      display: block;
+    }
+
+    .detail {
+      background: #071b35;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      text-align: left;
+    }
+
+    a, button {
+      display: inline-block;
+      padding: 12px 20px;
+      margin: 8px;
+      border: none;
+      border-radius: 8px;
+      background: #1685ee;
+      color: white;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    #status {
+      color: #8ecbff;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>💙 AFRO-VIBES</h1>
+  <p>Africa's Entertainment Universe</p>
+
+  <div class="profile-card">
+    <h2>👤 My Profile</h2>
+
+    <img id="profile-photo" class="avatar" alt="Profile photo"
+      src="https://placehold.co/110x110/ffffff/0757c5?text=User">
+
+    <h2 id="full-name">Loading...</h2>
+    <p id="username"></p>
+
+    <div class="detail">Country: <span id="country">Loading...</span></div>
+    <div class="detail">Account type: <span id="role">Loading...</span></div>
+    <div class="detail">Artist status: <span id="artist-status">-</span></div>
+    <div class="detail">Biography: <span id="bio">-</span></div>
+
+    <p id="status">Loading your profile...</p>
+
+    <a href="index.html">Home</a>
+    <button id="logout-button">Logout</button>
+  </div>
+
+  <script>
+    const client = window.supabase.createClient(
+      "https://petihkqbcudxolygiqpj.supabase.co",
+      "sb_publishable_dFISniXqUflRlLMnrgfW0g_V40P-E7X"
+    );
+
+    async function loadProfile() {
+      const status = document.getElementById("status");
+
+      const { data: { user }, error: authError } =
+        await client.auth.getUser();
+
+      if (authError || !user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      const { data, error } = await client
+        .from("user_profiles")
+        .select("full_name, username, role, artist_status, country, profile_photo, bio")
+        .eq("id", user.id)
+        .single();
+
+      if (error) {
+        status.textContent = "Could not load profile: " + error.message;
+        return;
+      }
+
+      document.getElementById("full-name").textContent =
+        data.full_name || "AFRO-VIBES User";
+
+      document.getElementById("username").textContent =
+        data.username ? "@" + data.username : "";
+
+      document.getElementById("country").textContent =
+        data.country || "Not provided";
+
+      document.getElementById("role").textContent =
+        data.role || "Listener";
+
+      document.getElementById("artist-status").textContent =
+        data.artist_status || "Not applicable";
+
+      document.getElementById("bio").textContent =
+        data.bio || "No biography added yet.";
+
+      if (data.profile_photo) {
+        document.getElementById("profile-photo").src =
+          data.profile_photo;
+      }
+
+      status.textContent = "Your profile loaded successfully!";
+    }
+
+    document.getElementById("logout-button").addEventListener("click",
+      async function() {
+        const { error } = await client.auth.signOut();
+
+        if (error) {
+          alert(error.message);
+          return;
+        }
+
+        window.location.href = "login.html";
+      }
+    );
+
+    loadProfile();
+  </script>
+
+</body>
+</html>
