@@ -436,6 +436,44 @@ function demo(feature) {
 </script>
   
 <script>
+async function updateAccountNavigation() {
+  const client = window.afroVibesSupabase;
+
+  const { data: { user } } = await client.auth.getUser();
+
+  const loginLink = document.getElementById("login-link");
+  const registerLink = document.getElementById("register-link");
+  const profileLink = document.getElementById("profile-link");
+  const logoutButton = document.getElementById("logout-button");
+
+  if (user) {
+    loginLink.style.display = "none";
+    registerLink.style.display = "none";
+    profileLink.style.display = "inline-block";
+    logoutButton.style.display = "inline-block";
+  } else {
+    loginLink.style.display = "inline-block";
+    registerLink.style.display = "inline-block";
+    profileLink.style.display = "none";
+    logoutButton.style.display = "none";
+  }
+}
+
+document.getElementById("logout-button").addEventListener("click", async function() {
+  const { error } = await window.afroVibesSupabase.auth.signOut();
+
+  if (error) {
+    alert("Logout failed: " + error.message);
+    return;
+  }
+
+  window.location.reload();
+});
+
+updateAccountNavigation();
+</script>
+
+<script>
 async function loadApprovedArtists() {
   const container = document.getElementById("artist-list");
 
