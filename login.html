@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | AFRO-VIBES</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #071b35;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 380px;
+      background: #102d50;
+      padding: 25px;
+      border-radius: 15px;
+      box-sizing: border-box;
+    }
+
+    h1 {
+      text-align: center;
+      color: #42a5ff;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 14px;
+      border: none;
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+
+    input {
+      background: white;
+      color: #111;
+    }
+
+    button {
+      background: #1685ee;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #message {
+      text-align: center;
+      margin-top: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    a {
+      color: #70bdff;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="login-box">
+    <h1>🎵 AFRO-VIBES</h1>
+    <h2>Welcome Back</h2>
+    <p>Sign in to your account</p>
+
+    <form id="login-form">
+      <input
+        type="email"
+        id="email"
+        placeholder="Email address"
+        autocomplete="email"
+        required
+      >
+
+      <input
+        type="password"
+        id="password"
+        placeholder="Password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit" id="login-button">Sign In</button>
+    </form>
+
+    <p id="message"></p>
+
+    <p style="text-align:center;">
+      Don't have an account?
+      <a href="register.html">Register here</a>
+    </p>
+
+    <p style="text-align:center;">
+      <a href="index.html">Back to Home</a>
+    </p>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://petihkqbcudxolygiqpj.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_dFISniXqUflRlLMnrgfW0g_V40P-E7X";
+
+    const client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    document.getElementById("login-form").addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const message = document.getElementById("message");
+      const button = document.getElementById("login-button");
+
+      button.disabled = true;
+      button.textContent = "Signing in...";
+      message.textContent = "";
+
+      const { data, error } = await client.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+
+      button.disabled = false;
+      button.textContent = "Sign In";
+
+      if (error) {
+        message.textContent = error.message;
+        return;
+      }
+
+      message.textContent = "Login successful!";
+
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>
