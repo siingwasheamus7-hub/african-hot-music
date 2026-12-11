@@ -454,6 +454,12 @@ async function loadApprovedArtists() {
   artists.forEach(function(artist) {
     const card = document.createElement("div");
     card.className = "card";
+    card.style.cursor = "pointer";
+card.addEventListener("click", function() {
+  window.location.href =
+    "artist-profile.html?id=" +
+    encodeURIComponent(artist.artist_id);
+});
 
     if (artist.profile_photo) {
       const photo = document.createElement("img");
