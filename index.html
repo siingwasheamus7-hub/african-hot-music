@@ -433,7 +433,15 @@ function demo(feature) {
   alert(feature + " will be activated during the next development stages.");
 }
 </script>
+<script>
+  const AFRO_SUPABASE_URL = "https://petihkqbcudxolygiqpj.supabase.co";
+  const AFRO_SUPABASE_KEY = "sb_publishable_dFISniXqUflRlLMnrgfW0g_V40P-E7X";
 
+  window.afroVibesSupabase = window.supabase.createClient(
+    AFRO_SUPABASE_URL,
+    AFRO_SUPABASE_KEY
+  );
+</script>
 </body>
 </html>
 
