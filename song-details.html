@@ -258,8 +258,8 @@ document.getElementById("like-button").onclick = async () => {
       });
 
     if (error) {
-      message.textContent = "Could not save Like.";
-      return;
+  message.textContent = "Like save error: " + error.message;
+  return;
     }
 
     message.textContent = "❤️ You liked this song!";
