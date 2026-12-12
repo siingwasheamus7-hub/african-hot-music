@@ -6,7 +6,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Song Details | AFRO-VIBES</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const AFRO_SUPABASE_URL = "https://petihkqbcudxolygiqpj.supabase.co";
+  const AFRO_SUPABASE_KEY = "sb_publishable_dFISniXqUflRlLMnrgfW0g_V40P-E7X";
 
+  window.afroVibesSupabase = window.supabase.createClient(
+    AFRO_SUPABASE_URL,
+    AFRO_SUPABASE_KEY
+  );
+</script>
 <style>
 * { box-sizing: border-box; }
 
