@@ -207,7 +207,33 @@ document.getElementById("download-button").onclick = () => {
   link.click();
 };
 
-document.getElementById("like-button").onclick = async () => {
+const likeButton = document.getElementById("like-button");
+
+async function checkSongLike() {
+  if (!song.id) return;
+
+  const client = window.afroVibesSupabase;
+  const { data: { user }, error: userError } = await client.auth.getUser();
+
+  if (userError || !user) return;
+
+  const { data, error } = await client
+    .from("content_reactions")
+    .select("id")
+    .eq("user_id", user.id)
+    .eq("content_type", "song")
+    .eq("content_id", song.id)
+    .eq("reaction", "❤️")
+    .maybeSingle();
+
+  if (!error && data) {
+    likeButton.textContent = "❤️ Liked";
+  }
+}
+
+checkSongLike();
+
+likeButton.onclick = async () => {
   const client = window.afroVibesSupabase;
 
   if (!song.id) {
@@ -241,11 +267,12 @@ document.getElementById("like-button").onclick = async () => {
       .delete()
       .eq("id", existingLike.id);
 
-  if (error) {
-  message.textContent = "Like error: " + error.message;
-  return;
-  }
+    if (error) {
+      message.textContent = "Could not remove Like: " + error.message;
+      return;
+    }
 
+    likeButton.textContent = "♡ Like";
     message.textContent = "Like removed.";
   } else {
     const { error } = await client
@@ -258,15 +285,16 @@ document.getElementById("like-button").onclick = async () => {
       });
 
     if (error) {
-  message.textContent = "Like save error: " + error.message;
-  return;
+      message.textContent = "Could not save Like: " + error.message;
+      return;
     }
 
+    likeButton.textContent = "❤️ Liked";
     message.textContent = "❤️ You liked this song!";
   }
 };
 
-document.getElementById("playlist-button").onclick = () => {
+  document.getElementById("playlist-button").onclick = () => {
   message.textContent = "Playlist feature will be connected next.";
 };
 
