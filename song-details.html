@@ -241,10 +241,10 @@ document.getElementById("like-button").onclick = async () => {
       .delete()
       .eq("id", existingLike.id);
 
-    if (error) {
-      message.textContent = "Could not remove Like.";
-      return;
-    }
+  if (error) {
+  message.textContent = "Like error: " + error.message;
+  return;
+  }
 
     message.textContent = "Like removed.";
   } else {
