@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Song Details | AFRO-VIBES</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #071b35;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 20px;
+  text-align: center;
+  background: #0757c5;
+}
+
+header h1 { margin: 0; }
+
+.container {
+  max-width: 650px;
+  margin: auto;
+  padding: 20px;
+}
+
+.cover {
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 18px;
+  display: block;
+  margin: 15px auto;
+  background: #102b4c;
+}
+
+h2, .artist { text-align: center; }
+
+.artist { color: #a9c9ef; }
+
+.stats {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  color: #b8cce5;
+  margin: 20px 0;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+button {
+  padding: 14px 10px;
+  border: none;
+  border-radius: 10px;
+  background: #0757c5;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:active { opacity: .8; }
+
+audio { width: 100%; margin: 20px 0; }
+
+.section {
+  margin-top: 30px;
+  padding: 18px;
+  background: #102b4c;
+  border-radius: 14px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0;
+  border: 1px solid #315477;
+  border-radius: 8px;
+  background: #071b35;
+  color: white;
+}
+
+.comment {
+  padding: 12px 0;
+  border-bottom: 1px solid #315477;
+}
+
+a { color: #8ecbff; }
+
+#message { color: #8ecbff; }
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>💙 AFRO-VIBES</h1>
+  Africa's Entertainment Universe
+</header>
+
+<div class="container">
+
+  <img id="cover" class="cover"
+       src="https://placehold.co/500x500/102b4c/ffffff?text=AFRO-VIBES"
+       alt="Song cover">
+
+  <h2 id="song-title">Song Title</h2>
+  <p id="artist-name" class="artist">Artist Name</p>
+
+  <div class="stats">
+    <span>▶ <span id="plays">0</span> Plays</span>
+    <span>⬇ <span id="downloads">0</span> Downloads</span>
+  </div>
+
+  <audio id="audio-player" controls preload="none"></audio>
+
+  <div class="actions">
+    <button id="play-button">▶ Play</button>
+    <button id="download-button">⬇ Download MP3</button>
+    <button id="like-button">♡ Like</button>
+    <button id="playlist-button">＋ Add to Playlist</button>
+    <button id="share-button">↗ Share Song</button>
+    <button onclick="location.href='index.html'">⌂ Home</button>
+  </div>
+
+  <div class="section">
+    <h3>💬 Comments</h3>
+    <div id="comments">
+      <p>Comments will appear here.</p>
+    </div>
+
+    <textarea id="comment-input"
+      placeholder="Write your comment..."></textarea>
+
+    <button id="post-comment">Post Comment</button>
+  </div>
+
+  <p id="message"></p>
+
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+
+const song = {
+  title: params.get("title") || "AFRO-VIBES Music",
+  artist: params.get("artist") || "African Artist",
+  audio: params.get("audio") || "",
+  cover: params.get("cover") || ""
+};
+
+document.getElementById("song-title").textContent = song.title;
+document.getElementById("artist-name").textContent = song.artist;
+
+if (song.cover) {
+  document.getElementById("cover").src = song.cover;
+}
+
+if (song.audio) {
+  document.getElementById("audio-player").src = song.audio;
+}
+
+const player = document.getElementById("audio-player");
+const message = document.getElementById("message");
+
+document.getElementById("play-button").onclick = () => {
+  if (!song.audio) {
+    message.textContent = "Song audio is not available.";
+    return;
+  }
+  player.play().catch(() => {
+    message.textContent = "Unable to play this song.";
+  });
+};
+
+document.getElementById("download-button").onclick = () => {
+  if (!song.audio) {
+    message.textContent = "Download is not available.";
+    return;
+  }
+
+  const link = document.createElement("a");
+  link.href = song.audio;
+  link.download = "";
+  link.click();
+};
+
+document.getElementById("like-button").onclick = () => {
+  message.textContent = "Login and connect Likes to save your favourite songs.";
+};
+
+document.getElementById("playlist-button").onclick = () => {
+  message.textContent = "Playlist feature will be connected next.";
+};
+
+document.getElementById("share-button").onclick = async () => {
+  if (navigator.share) {
+    await navigator.share({
+      title: song.title,
+      text: "Listen on AFRO-VIBES",
+      url: location.href
+    });
+  } else {
+    await navigator.clipboard.writeText(location.href);
+    message.textContent = "Song link copied!";
+  }
+};
+
+document.getElementById("post-comment").onclick = () => {
+  message.textContent = "Comments will be connected to Supabase next.";
+};
+</script>
+
+</body>
+</html>
