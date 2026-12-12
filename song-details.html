@@ -161,12 +161,15 @@ a { color: #8ecbff; }
 <script>
 const params = new URLSearchParams(window.location.search);
 
+
 const song = {
+  id: params.get("song_id") || "",
   title: params.get("title") || "AFRO-VIBES Music",
   artist: params.get("artist") || "African Artist",
   audio: params.get("audio") || "",
   cover: params.get("cover") || ""
 };
+
 
 document.getElementById("song-title").textContent = song.title;
 document.getElementById("artist-name").textContent = song.artist;
