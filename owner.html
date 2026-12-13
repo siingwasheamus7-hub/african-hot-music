@@ -189,12 +189,15 @@ async function loadOverview() {
   document.getElementById("totalUsers").textContent = "…";
   document.getElementById("totalArtists").textContent = "…";
   document.getElementById("pendingArtists").textContent = "…";
+  document.getElementById("totalSongs").textContent = "…";
 
-  const [usersResult, artistsResult, pendingResult] = await Promise.all([
-    client.from("user_profiles").select("id", {count:"exact",head:true}),
-    client.from("user_profiles").select("id", {count:"exact",head:true}).eq("role","artist"),
-    client.from("artist_applications").select("id", {count:"exact",head:true}).eq("status","pending")
-  ]);
+  const [usersResult, artistsResult, pendingResult, songsResult] =
+    await Promise.all([
+      client.from("user_profiles").select("id", {count:"exact",head:true}),
+      client.from("user_profiles").select("id", {count:"exact",head:true}).eq("role","artist"),
+      client.from("artist_applications").select("id", {count:"exact",head:true}).eq("status","pending"),
+      client.from("songs").select("song_id", {count:"exact",head:true})
+    ]);
 
   document.getElementById("totalUsers").textContent =
     usersResult.error ? "Error" : usersResult.count;
@@ -205,7 +208,10 @@ async function loadOverview() {
   document.getElementById("pendingArtists").textContent =
     pendingResult.error ? "Error" : pendingResult.count;
 
-  const errors = [usersResult,artistsResult,pendingResult]
+  document.getElementById("totalSongs").textContent =
+    songsResult.error ? "Error" : songsResult.count;
+
+  const errors = [usersResult, artistsResult, pendingResult, songsResult]
     .filter(result => result.error);
 
   if (errors.length) {
@@ -213,6 +219,7 @@ async function loadOverview() {
       errors.map(result => result.error.message).join(" | "));
   }
 }
+
 
 document.getElementById("loginForm").addEventListener("submit", async function(event) {
   event.preventDefault();
