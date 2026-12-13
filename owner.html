@@ -5,14 +5,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0756b8">
-<title>AFRICAN HOT MUSIC - Owner Dashboard</title>
+<meta name="description" content="AFRO-VIBES Owner Control Centre">
+<title>AFRO-VIBES - Owner Dashboard</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f2f5fa;color:#172033}
-header{background:#0756b8;color:white;padding:22px 16px;text-align:center}
-header h1{margin:0;font-size:22px}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f6fc;color:#172033}
+header{background:linear-gradient(135deg,#0756b8,#063b80);color:white;padding:25px 16px;text-align:center}
+header h1{margin:0;font-size:27px;letter-spacing:1px}
 header p{margin:8px 0 0;font-size:13px}
-main{max-width:850px;margin:22px auto;padding:0 14px}
+main{max-width:950px;margin:22px auto;padding:0 14px}
 .panel{background:white;padding:20px;border-radius:13px;margin-bottom:16px;box-shadow:0 3px 12px #0000000d}
 h2{font-size:19px;margin-top:0}
 input,textarea{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #ccd4df;border-radius:8px;font-size:15px}
@@ -30,12 +32,21 @@ button{border:0;border-radius:8px;padding:12px 16px;font-weight:bold;font-size:1
 .error{background:#ffe5e5;color:#9d2020}
 .success{background:#e3f8e9;color:#176534}
 .hidden{display:none}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.stat{background:#f3f7fd;border:1px solid #dce8f7;border-radius:11px;padding:16px}
+.stat h3{font-size:13px;color:#53657e;margin:0 0 10px}
+.stat strong{font-size:27px;color:#0756b8}
+.stat p{font-size:11px;color:#64748b;margin:7px 0 0}
+.dashboard-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 footer{text-align:center;color:#64748b;font-size:12px;padding:25px}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
+
 <body>
 <header>
-<h1>🎼 AFRICAN HOT MUSIC</h1>
+<h1>🌍 AFRO-VIBES</h1>
+<p>Africa’s Entertainment Universe</p>
 <p>OWNER CONTROL CENTRE</p>
 </header>
 
@@ -55,21 +66,58 @@ footer{text-align:center;color:#64748b;font-size:12px;padding:25px}
 </section>
 
 <section class="panel hidden" id="dashboard">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+
+<div class="dashboard-top">
 <h2>Owner Dashboard</h2>
 <button class="secondary" id="signOut">Sign Out</button>
 </div>
-<p class="muted">Manage artist applications. Only the platform owner can approve or reject artists.</p>
-<hr>
+
+<p class="muted">Welcome to your AFRO-VIBES platform control centre.</p>
+
+<h2>Platform Overview</h2>
+
+<div class="stats">
+<div class="stat">
+<h3>Registered Users</h3>
+<strong id="totalUsers">—</strong>
+<p>All user accounts</p>
+</div>
+
+<div class="stat">
+<h3>Artist Accounts</h3>
+<strong id="totalArtists">—</strong>
+<p>Registered artists</p>
+</div>
+
+<div class="stat">
+<h3>Pending Applications</h3>
+<strong id="pendingArtists">—</strong>
+<p>Waiting for your review</p>
+</div>
+
+<div class="stat">
+<h3>Music Library</h3>
+<strong style="font-size:17px">Not connected</strong>
+<p>Music statistics coming next</p>
+</div>
+</div>
+
+<button class="secondary" id="refreshOverview">Refresh Statistics</button>
+
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:24px 0">
+
 <h2>Pending Artist Applications</h2>
+<p class="muted">Only the platform owner can approve or reject artists.</p>
+
 <div id="applications">
 <p class="muted">Loading applications...</p>
 </div>
+
 <button class="secondary" id="refresh">Refresh Applications</button>
 </section>
 </main>
 
-<footer>AFRICAN HOT MUSIC • AFRICAN MUSIC — ONE PLATFORM</footer>
+<footer>AFRO-VIBES • AFRICA’S ENTERTAINMENT UNIVERSE</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -88,13 +136,16 @@ function showMessage(message, type="error") {
   messageBox.className = type;
   messageBox.style.display = "block";
 }
+
 function clearMessage() {
   messageBox.style.display = "none";
 }
+
 function showLogin() {
   loginPanel.classList.remove("hidden");
   dashboard.classList.add("hidden");
 }
+
 function showDashboard() {
   loginPanel.classList.add("hidden");
   dashboard.classList.remove("hidden");
@@ -130,7 +181,37 @@ async function checkOwner() {
   }
 
   showDashboard();
+  await loadOverview();
   await loadApplications();
+}
+
+async function loadOverview() {
+  document.getElementById("totalUsers").textContent = "…";
+  document.getElementById("totalArtists").textContent = "…";
+  document.getElementById("pendingArtists").textContent = "…";
+
+  const [usersResult, artistsResult, pendingResult] = await Promise.all([
+    client.from("user_profiles").select("id", {count:"exact",head:true}),
+    client.from("user_profiles").select("id", {count:"exact",head:true}).eq("role","artist"),
+    client.from("artist_applications").select("id", {count:"exact",head:true}).eq("status","pending")
+  ]);
+
+  document.getElementById("totalUsers").textContent =
+    usersResult.error ? "Error" : usersResult.count;
+
+  document.getElementById("totalArtists").textContent =
+    artistsResult.error ? "Error" : artistsResult.count;
+
+  document.getElementById("pendingArtists").textContent =
+    pendingResult.error ? "Error" : pendingResult.count;
+
+  const errors = [usersResult,artistsResult,pendingResult]
+    .filter(result => result.error);
+
+  if (errors.length) {
+    showMessage("Some statistics could not load: " +
+      errors.map(result => result.error.message).join(" | "));
+  }
 }
 
 document.getElementById("loginForm").addEventListener("submit", async function(event) {
@@ -218,6 +299,7 @@ async function loadApplications() {
 
 async function reviewApplication(id, decision) {
   const action = decision === "approved" ? "approve this artist" : "reject this application";
+
   if (!confirm("Are you sure you want to " + action + "?")) return;
 
   clearMessage();
@@ -240,10 +322,12 @@ async function reviewApplication(id, decision) {
     "success"
   );
 
+  await loadOverview();
   await loadApplications();
 }
 
 document.getElementById("refresh").addEventListener("click", loadApplications);
+document.getElementById("refreshOverview").addEventListener("click", loadOverview);
 
 document.getElementById("signOut").addEventListener("click", async () => {
   await client.auth.signOut();
