@@ -487,8 +487,9 @@ async function reviewApplication(id, decision) {
     "success"
   );
 
-  await loadOverview();
-  await loadApplications();
+await loadOverview();
+await loadApplications();
+await loadSongs();
 }
 
 document.getElementById("refresh").addEventListener("click", loadApplications);
