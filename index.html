@@ -456,9 +456,83 @@ function demo(feature) {
   const AFRO_SUPABASE_KEY = "sb_publishable_dFISniXqUflRlLMnrgfW0g_V40P-E7X";
 
   window.afroVibesSupabase = window.supabase.createClient(
-    AFRO_SUPABASE_URL,
-    AFRO_SUPABASE_KEY
-  );
+  AFRO_SUPABASE_URL,
+  AFRO_SUPABASE_KEY
+);
+
+async function loadPublishedSongs() {
+  const musicList = document.getElementById("music-list");
+
+  if (!musicList) return;
+
+  musicList.innerHTML = "<p>Loading music...</p>";
+
+  const { data: songs, error } = await window.afroVibesSupabase
+    .from("songs")
+    .select("song_id,title,artist_name,audio_path,genre,country")
+    .eq("is_published", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    musicList.textContent = "Could not load music. Please try again later.";
+    console.error(error);
+    return;
+  }
+
+  musicList.innerHTML = "";
+
+  if (!songs || songs.length === 0) {
+    musicList.textContent = "No published songs yet.";
+    return;
+  }
+
+  songs.forEach(song => {
+    const audioUrl = window.afroVibesSupabase
+      .storage.from("music-audio")
+      .getPublicUrl(song.audio_path).data.publicUrl;
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const art = document.createElement("div");
+    art.className = "art";
+    art.textContent = "🎧";
+
+    const title = document.createElement("h3");
+    title.textContent = song.title;
+
+    const artist = document.createElement("p");
+    artist.textContent = "By " + song.artist_name;
+
+    const audio = document.createElement("audio");
+    audio.controls = true;
+    audio.preload = "none";
+    audio.style.width = "100%";
+
+    const source = document.createElement("source");
+    source.src = audioUrl;
+    source.type = "audio/mpeg";
+    audio.appendChild(source);
+
+    const details = document.createElement("a");
+    const params = new URLSearchParams({
+      song_id: song.song_id,
+      title: song.title,
+      artist: song.artist_name,
+      audio: audioUrl
+    });
+
+    details.href = "song-details.html?" + params.toString();
+    details.textContent = "View Song Details →";
+    details.style.cssText =
+      "display:block;text-align:center;padding:12px;background:#0757c5;color:white;text-decoration:none;border-radius:8px;margin-top:12px;";
+
+    card.append(art, title, artist, audio, details);
+    musicList.appendChild(card);
+  });
+}
+
+loadPublishedSongs();
 </script>
   
 <script>
