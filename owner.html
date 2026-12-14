@@ -260,6 +260,124 @@ async function loadOverview() {
   }
 }
 
+async function loadSongs() {
+  const songsList = document.getElementById("songsList");
+  songsList.textContent = "Loading songs...";
+
+  const { data, error } = await client
+    .from("songs")
+    .select("song_id,title,artist_name,audio_path,genre,country")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    songsList.textContent = "Could not load songs: " + error.message;
+    return;
+  }
+
+  songsList.textContent = "";
+
+  if (!data || data.length === 0) {
+    songsList.textContent = "No songs uploaded yet.";
+    return;
+  }
+
+  data.forEach(song => {
+    const card = document.createElement("div");
+    card.className = "application";
+
+    const title = document.createElement("h3");
+    title.textContent = song.title;
+
+    const artist = document.createElement("p");
+    artist.textContent = "Artist: " + song.artist_name;
+
+    const audio = document.createElement("audio");
+    audio.controls = true;
+    audio.preload = "none";
+    audio.style.width = "100%";
+    audio.src = client.storage
+      .from("music-audio")
+      .getPublicUrl(song.audio_path).data.publicUrl;
+
+    card.append(title, artist, audio);
+    songsList.appendChild(card);
+  });
+}
+
+document.getElementById("songForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+  clearMessage();
+
+  const button = document.getElementById("uploadSongButton");
+  const audioFile = document.getElementById("songAudio").files[0];
+
+  if (!audioFile) {
+    showMessage("Please select an MP3 file.");
+    return;
+  }
+
+  if (audioFile.size > 25 * 1024 * 1024) {
+    showMessage("Please choose an audio file smaller than 25 MB.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Uploading...";
+
+  let uploadedPath = null;
+
+  try {
+    const title = document.getElementById("songTitle").value.trim();
+    const artist = document.getElementById("songArtist").value.trim();
+    const slug = (title + "-" + artist)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+
+    const songId = slug + "-" + Date.now();
+    uploadedPath = songId + "/" + audioFile.name;
+
+    const { error: uploadError } = await client.storage
+      .from("music-audio")
+      .upload(uploadedPath, audioFile, {
+        contentType: audioFile.type || "audio/mpeg",
+        upsert: false
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { error: insertError } = await client
+      .from("songs")
+      .insert({
+        song_id: songId,
+        title: title,
+        artist_name: artist,
+        audio_path: uploadedPath,
+        genre: document.getElementById("songGenre").value.trim() || null,
+        country: document.getElementById("songCountry").value.trim() || null,
+        description: document.getElementById("songDescription").value.trim() || null,
+        is_published: true
+      });
+
+    if (insertError) throw insertError;
+
+    showMessage("Song uploaded and saved successfully!", "success");
+    document.getElementById("songForm").reset();
+
+    await loadSongs();
+    await loadOverview();
+
+  } catch (error) {
+    if (uploadedPath) {
+      await client.storage.from("music-audio").remove([uploadedPath]);
+    }
+    showMessage("Upload failed: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Upload Song";
+  }
+});
+
 
 document.getElementById("loginForm").addEventListener("submit", async function(event) {
   event.preventDefault();
