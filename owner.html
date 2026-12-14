@@ -103,6 +103,46 @@ footer{text-align:center;color:#64748b;font-size:12px;padding:25px}
 </div>
 
 <button class="secondary" id="refreshOverview">Refresh Statistics</button>
+  <hr style="border:0;border-top:1px solid #e2e8f0;margin:24px 0">
+
+<h2>🎵 Music Management</h2>
+<p class="muted">Upload and manage music on AFRO-VIBES.</p>
+
+<div class="panel">
+  <h3>Upload New Song</h3>
+
+  <form id="songForm">
+    <label>Song Title</label>
+    <input id="songTitle" type="text" required placeholder="Enter song title">
+
+    <label>Artist Name</label>
+    <input id="songArtist" type="text" required placeholder="Enter artist name">
+
+    <label>Genre</label>
+    <input id="songGenre" type="text" placeholder="e.g. Afrobeat">
+
+    <label>Country</label>
+    <input id="songCountry" type="text" placeholder="e.g. Zambia">
+
+    <label>Song Description</label>
+    <textarea id="songDescription" placeholder="Describe the song"></textarea>
+
+    <label>Audio File (MP3)</label>
+    <input id="songAudio" type="file" accept="audio/mpeg,audio/mp3" required>
+
+    <label>Cover Image (optional)</label>
+    <input id="songCover" type="file" accept="image/*">
+
+    <button class="primary" id="uploadSongButton" type="submit">
+      Upload Song
+    </button>
+  </form>
+</div>
+
+<h3>Uploaded Songs</h3>
+<div id="songsList">
+  <p class="muted">Your music library will appear here.</p>
+</div>
 
 <hr style="border:0;border-top:1px solid #e2e8f0;margin:24px 0">
 
