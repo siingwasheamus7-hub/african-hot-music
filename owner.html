@@ -335,7 +335,13 @@ document.getElementById("songForm").addEventListener("submit", async function(ev
       .replace(/^-|-$/g, "");
 
     const songId = slug + "-" + Date.now();
-    uploadedPath = songId + "/" + audioFile.name;
+
+const safeFileName = audioFile.name
+  .normalize("NFKD")
+  .replace(/[^a-zA-Z0-9._-]/g, "-")
+  .replace(/-+/g, "-");
+
+uploadedPath = songId + "/" + safeFileName;
 
     const { error: uploadError } = await client.storage
       .from("music-audio")
